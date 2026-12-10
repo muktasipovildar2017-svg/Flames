@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FELIX RUSSIA — Донат, /car и /askin</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --card: #161a23;
+    --card2: #1e2430;
+    --red: #ff2a4b;
+    --red-dark: #b8142e;
+    --gold: #ffb800;
+    --green: #00e676;
+    --blue: #2979ff;
+    --text: #ffffff;
+    --muted: #8b95a5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; user-select: none; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+  /* LAUNCHER & LOADING */
+  .screen-overlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at top, #261219 0%, #0d0f14 70%);
+    z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center;
+  }
+  .launcher-box {
+    background: var(--card); border: 1px solid rgba(255,42,75,0.4);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.75); border-radius: 18px;
+    padding: 24px 20px; width: 100%; max-width: 400px; animation: fade 0.3s ease;
+  }
+  .launcher-title { font-size: 28px; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; }
+  .launcher-title span { color: var(--red); }
+  .launcher-sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .nick-input {
+    width: 100%; background: var(--card2); border: 1px solid rgba(255,255,255,0.14); color: #fff;
+    padding: 12px; border-radius: 10px; font-size: 14px; font-weight: 700; margin-bottom: 12px; outline: none; text-align: center;
+  }
+  .server-card {
+    background: var(--card2); border: 1px solid var(--green); border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; text-align: left;
+  }
+  .server-name { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .dot-online { width: 9px; height: 9px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); }
+  .server-info { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .server-bonus { background: rgba(255,184,0,0.15); color: var(--gold); font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,184,0,0.4); }
+  .load-bar-wrap { width: 100%; height: 14px; background: #0b0d12; border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin: 14px 0 8px; }
+  .load-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width 0.12s linear; }
+  .load-status { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* HUD HEADER */
+  .hud {
+    background: linear-gradient(90deg, #141821, #1c1319);
+    border-bottom: 2px solid var(--red); padding: 8px 12px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo { font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .logo span { color: var(--red); }
+  .server-badge { background: rgba(255,42,75,0.15); border: 1px solid var(--red); color: #ff6b81; font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .stat-pill {
+    background: var(--card2); padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,0.06);
+  }
+  .donate-hud-btn {
+    background: linear-gradient(135deg, #ffb800, #ff6f00);
+    color: #111; border: none; padding: 5px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 0 12px rgba(255, 184, 0, 0.35);
+  }
+  .donate-hud-btn:active { transform: scale(0.95); }
+  .money { color: var(--green); }
+  .bc { color: var(--gold); }
+  .lvl { color: #64b5f6; }
+
+  /* NAV TABS */
+  .nav {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    background: var(--card); border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav button {
+    background: none; border: none; color: var(--muted); padding: 10px 2px;
+    font-size: 11px; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s;
+  }
+  .nav button.active { color: #fff; border-bottom-color: var(--red); background: rgba(255,42,75,0.1); }
+
+  /* CONTAINER & CARDS */
+  .container { max-width: 680px; width: 100%; margin: 0 auto; padding: 10px; flex: 1; }
+  .tab { display: none; animation: fade 0.2s ease; }
+  .tab.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; padding: 12px; margin-bottom: 10px;
+  }
+  .card h3 { font-size: 15px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .btn {
+    background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; border: none;
+    padding: 10px 12px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer;
+    width: 100%; transition: 0.15s; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-green { background: linear-gradient(135deg, #00c853, #007e33); }
+  .btn-gold { background: linear-gradient(135deg, #ffb800, #e68a00); color: #111; }
+  .btn-blue { background: linear-gradient(135deg, #2979ff, #1565c0); }
+  .btn-dark { background: #262d3d; border: 1px solid rgba(255,255,255,0.12); }
+
+  /* CRMP CHAT BOX */
+  .chat-box {
+    background: rgba(10, 12, 17, 0.92);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .chat-messages {
+    height: 82px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 6px;
+    padding-right: 4px;
+    user-select: text;
+  }
+  .chat-line { word-break: break-word; }
+  .chat-input-row { display: flex; gap: 6px; }
+  .chat-input-row input {
+    flex: 1; background: #1a202c; border: 1px solid rgba(255,255,255,0.15); color: #fff;
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  }
+  .chat-input-row button {
+    background: var(--red); border: none; color: #fff; font-weight: 800; font-size: 12px;
+    padding: 0 12px; border-radius: 8px; cursor: pointer;
+  }
+  .quick-cmds { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .cmd-chip {
+    background: #222938; border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1;
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+  }
+  .cmd-chip:active { background: var(--red); color: #fff; }
+
+  /* MAP CANVAS & CONTROLS */
+  .map-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 2px solid #2b3344; background: #1c281e; }
+  #worldCanvas { display: block; width: 100%; height: 340px; touch-action: none; }
+  .map-hud-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: var(--card2); padding: 9px 11px; border-radius: 10px; margin-top: 8px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .controls-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+  }
+  .dpad {
+    display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 44px);
+    gap: 5px;
+  }
+  .dpad button {
+    background: var(--card2); border: 1px solid rgba(255,255,255,0.15); color: #fff;
+    border-radius: 10px; font-size: 17px; font-weight: 900; cursor: pointer; touch-action: none;
+  }
+  .dpad button:active { background: var(--red); }
+  .action-buttons { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 145px; }
+
+  /* MODALS (GPS, CAR, DONATE) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 250;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-card {
+    background: var(--card); border: 1px solid var(--red); border-radius: 16px;
+    width: 100%; max-width: 480px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+  }
+  .modal-header {
+    padding: 12px 14px; background: #1c212e; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px;
+  }
+  .modal-body { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .list-row {
+    background: var(--card2); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+
+  /* RACE CANVAS */
+  .game-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 2px solid #2a3142; background: #1c2026; }
+  #raceCanvas { display: block; width: 100%; max-height: 400px; background: #262b33; touch-action: none; }
+  .race-overlay {
+    position: absolute; inset: 0; background: rgba(13,15,20,0.86);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+  }
+  .race-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .ctrl-btn {
+    background: var(--card2); border: 1px solid rgba(255,255,255,0.12); color: #fff;
